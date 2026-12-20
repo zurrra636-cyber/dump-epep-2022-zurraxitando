@@ -11,10 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract zip
+      - name: Cek file apks.zip
         run: |
-          unzip -o apks.zip -d src_files
-          echo "=== Isi zip ==="
+          ls -lh apks.zip
+          file apks.zip
+
+      - name: Extract zip (coba unzip, kalau gagal pakai 7z)
+        run: |
+          mkdir -p src_files
+          unzip -o apks.zip -d src_files || 7z x apks.zip -osrc_files -y
+          echo "=== Isi src_files ==="
           find src_files -type f
 
       - name: Setup .NET
@@ -34,6 +40,10 @@ jobs:
           META=$(find src_files -name "global-metadata.dat" | head -n 1)
           echo "libil2cpp: $LIBCPP"
           echo "metadata: $META"
+          if [ -z "$LIBCPP" ] || [ -z "$META" ]; then
+            echo "Tidak ketemu libil2cpp.so atau global-metadata.dat"
+            exit 1
+          fi
           dumper/Il2CppDumper "$LIBCPP" "$META" output
           ls -la output
 
