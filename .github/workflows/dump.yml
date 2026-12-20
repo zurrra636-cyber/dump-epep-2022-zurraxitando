@@ -1,0 +1,40 @@
+name: Dump Il2Cpp FF 1.92
+
+on:
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract zip
+        run: |
+          unzip -o apks.zip -d src_files
+          ls -la src_files
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Download Il2CppDumper
+        run: |
+          wget https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.40/Il2CppDumper-net6-v6.7.40.zip
+          unzip Il2CppDumper-net6-v6.7.40.zip -d dumper
+          chmod +x dumper/Il2CppDumper
+
+      - name: Run Dumper
+        run: |
+          LIBCPP=$(find src_files -name "libil2cpp.so" | head -n 1)
+          META=$(find src_files -name "global-metadata.dat" | head -n 1)
+          echo "libil2cpp: $LIBCPP"
+          echo "metadata: $META"
+          dumper/Il2CppDumper "$LIBCPP" "$META" output
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: dump-result
+          path: output/
