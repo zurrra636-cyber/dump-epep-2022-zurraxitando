@@ -1,6 +1,8 @@
 name: Dump Il2Cpp FF 1.92
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -12,7 +14,8 @@ jobs:
       - name: Extract zip
         run: |
           unzip -o apks.zip -d src_files
-          ls -la src_files
+          echo "=== Isi zip ==="
+          find src_files -type f
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v3
@@ -21,8 +24,8 @@ jobs:
 
       - name: Download Il2CppDumper
         run: |
-          wget https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.40/Il2CppDumper-net6-v6.7.40.zip
-          unzip Il2CppDumper-net6-v6.7.40.zip -d dumper
+          wget -q https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.40/Il2CppDumper-net6-v6.7.40.zip
+          unzip -q Il2CppDumper-net6-v6.7.40.zip -d dumper
           chmod +x dumper/Il2CppDumper
 
       - name: Run Dumper
@@ -32,6 +35,7 @@ jobs:
           echo "libil2cpp: $LIBCPP"
           echo "metadata: $META"
           dumper/Il2CppDumper "$LIBCPP" "$META" output
+          ls -la output
 
       - name: Upload result
         uses: actions/upload-artifact@v4
